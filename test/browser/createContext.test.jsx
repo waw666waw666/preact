@@ -383,6 +383,56 @@ describe('createContext', () => {
 		expect(Inner.prototype.render).toHaveBeenCalledTimes(1);
 	});
 
+	it('should emit when value changes between loosely equal primitives', () => {
+		const { Provider, Consumer } = createContext(null);
+
+		class NoUpdate extends Component {
+			shouldComponentUpdate() {
+				return false;
+			}
+
+			render() {
+				return this.props.children;
+			}
+		}
+
+		function renderWith(value) {
+			render(
+				<Provider value={value}>
+					<NoUpdate>
+						<Consumer>
+							{data => (
+								<div>
+									{typeof data}:{String(data)}
+								</div>
+							)}
+						</Consumer>
+					</NoUpdate>
+				</Provider>,
+				scratch
+			);
+			rerender();
+		}
+
+		renderWith(1);
+		expect(scratch.innerHTML).to.equal('<div>number:1</div>');
+
+		renderWith('1');
+		expect(scratch.innerHTML).to.equal('<div>string:1</div>');
+
+		renderWith(0);
+		expect(scratch.innerHTML).to.equal('<div>number:0</div>');
+
+		renderWith(false);
+		expect(scratch.innerHTML).to.equal('<div>boolean:false</div>');
+
+		renderWith('');
+		expect(scratch.innerHTML).to.equal('<div>string:</div>');
+
+		renderWith(0);
+		expect(scratch.innerHTML).to.equal('<div>number:0</div>');
+	});
+
 	it('should preserve provider context through nested components', () => {
 		const { Provider, Consumer } = createContext(null);
 		const CONTEXT = { a: 'a' };
